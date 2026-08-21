@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Lock, User, Palette } from 'lucide-react';
+import { Bell, Lock, User, Palette, LogOut } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { updateProfile } from 'firebase/auth';
+import { updateProfile, signOut } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 const Settings = () => {
   const { user, setUser } = useAuthStore();
@@ -14,6 +15,8 @@ const Settings = () => {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('Senior Developer');
   const [isSaving, setIsSaving] = useState(false);
+  const navigate = useNavigate();
+  const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
     if (user) {
@@ -23,6 +26,17 @@ const Settings = () => {
       setEmail(user.email || '');
     }
   }, [user]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+      toast.error('Failed to log out.');
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -67,6 +81,11 @@ const Settings = () => {
           <button onClick={() => toast('Appearance settings coming soon')} className="w-full text-left px-4 py-2 text-gray-600 hover:bg-gray-50 font-medium rounded-lg flex items-center transition-colors">
             <Palette size={18} className="mr-3" /> Appearance
           </button>
+          <div className="pt-4 mt-4 border-t border-gray-100">
+            <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 hover:text-red-700 font-medium rounded-lg flex items-center transition-colors">
+              <LogOut size={18} className="mr-3" /> Sign out
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
